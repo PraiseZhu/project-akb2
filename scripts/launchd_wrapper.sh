@@ -9,7 +9,11 @@ if [ ! -f "$ENV_FILE" ]; then
     exit 2
 fi
 # shellcheck source=/dev/null
+# The pipeline is a child process. Export every assignment from the env file so
+# GITHUB_PAT and the other restored settings actually reach Python.
+set -a
 source "$ENV_FILE"
+set +a
 
 if [ -z "${VAULT_ROOT:-}" ] || [[ "$VAULT_ROOT" != /* ]]; then
     echo "ERROR: VAULT_ROOT must be an absolute path" >&2

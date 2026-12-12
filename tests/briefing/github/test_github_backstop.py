@@ -224,7 +224,9 @@ class TestGithubBackstop:
         (vault / "Praise Space/AKB2.0/AI TRENDS/GitHub").mkdir(parents=True)
 
         env_file = tmp_path / "fake.env"
-        env_file.write_text("export AKB2_TEST_ENV_MARKER=loaded\n", encoding="utf-8")
+        # Restored production files use plain assignments. The backstop must
+        # export them before starting the child rerun script.
+        env_file.write_text("AKB2_TEST_ENV_MARKER=loaded\n", encoding="utf-8")
 
         stub_body = (
             'if [[ "${AKB2_TEST_ENV_MARKER:-}" == "loaded" ]]; then\n'
