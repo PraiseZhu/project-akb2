@@ -177,6 +177,38 @@ class TestSC8Launchd:
         assert result.returncode != 0
         assert "missing env file" in result.stderr
 
+    def test_launchd_wrapper_exports_restored_env(self, tmp_path):
+        """Values sourced from the restored env file reach the child pipeline."""
+        fake_bin = tmp_path / "bin"
+        fake_bin.mkdir()
+        captured = tmp_path / "captured"
+        fake_bash = fake_bin / "bash"
+        fake_bash.write_text(
+            "#!/bin/bash\n"
+            f"printf '%s\\n' \"${{GITHUB_PAT:-missing}}\" > {captured}\n",
+            encoding="utf-8",
+        )
+        fake_bash.chmod(0o755)
+        env_file = tmp_path / ".config" / "akb2" / "github-briefing.env"
+        env_file.parent.mkdir(parents=True)
+        env_file.write_text(
+            "VAULT_ROOT=/tmp/vault\nGITHUB_PAT=restored-pat\n",
+            encoding="utf-8",
+        )
+
+        result = subprocess.run(
+            ["/bin/bash", str(SCRIPTS_DIR / "launchd_wrapper.sh")],
+            capture_output=True,
+            text=True,
+            env={
+                "HOME": str(tmp_path),
+                "PATH": f"{fake_bin}:/usr/bin:/bin",
+            },
+        )
+
+        assert result.returncode == 0, result.stderr
+        assert captured.read_text(encoding="utf-8").strip() == "restored-pat"
+
     def test_daily_github_accepts_vault_root_arg(self, tmp_path):
         """Backstop/manual reruns can pass the vault root explicitly."""
         vault = tmp_path / "vault"

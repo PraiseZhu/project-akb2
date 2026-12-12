@@ -224,7 +224,9 @@ if [[ -z "$GITHUB_ENV_FILE" || "$GITHUB_ENV_FILE" == "/dev/null" ]]; then
 elif [[ -f "$GITHUB_ENV_FILE" ]]; then
     set +e
     # shellcheck source=/dev/null disable=SC1090
+    set -a
     source "$GITHUB_ENV_FILE"
+    set +a
     set -e
     log "info — env 已加载 env_load=loaded path=$GITHUB_ENV_FILE ($DATE_TODAY)"
 else
